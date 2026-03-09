@@ -1,15 +1,28 @@
-<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <id>com.github.imsuperlative.intellijpesttyped</id>
-    <name>intellij-pest-typed</name>
-    <vendor>imsuperlative</vendor>
+    <name>Pest Typed</name>
+    <vendor url="https://github.com/ImSuperlative">imsuperlative</vendor>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.jetbrains.php</depends>
 
-    <resource-bundle>messages.MyBundle</resource-bundle>
+    <extensions defaultExtensionNs="com.jetbrains.php">
+        <typeProvider4 implementation="com.github.imsuperlative.intellijpesttyped.PestExpectationTypeProvider"/>
+    </extensions>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.imsuperlative.intellijpesttyped.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.imsuperlative.intellijpesttyped.startup.MyProjectActivity" />
+        <fileBasedIndex implementation="com.github.imsuperlative.intellijpesttyped.CustomExpectationIndex"/>
+        <psi.referenceContributor language="PHP"
+                implementation="com.github.imsuperlative.intellijpesttyped.PestTypeReferenceContributor"/>
+        <annotator language="PHP"
+                implementationClass="com.github.imsuperlative.intellijpesttyped.PestTypeAnnotator"/>
+        <localInspection
+                language="PHP"
+                groupName="Pest"
+                shortName="PestImpossibleAssertionInspection"
+                displayName="Impossible assertion on Expectation"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="com.github.imsuperlative.intellijpesttyped.PestAssertionInspection"/>
     </extensions>
 </idea-plugin>

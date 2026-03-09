@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="2" y1="20" x2="38" y2="20">
+        <stop offset="0.1" stop-color="#ff45a6" />
+        <stop offset="0.8" stop-color="#46bfe6" />
+    </linearGradient>
+    <path fill="url(#a)" d="M39.8,10.2C40.8,4.6,37.1,0,31.5,0H6.3L4.5,10.2H29.7l-0.6,3.4H3.9L0,35.8h10.1l2.1-12.1H27.3c5.6,0,10.9-4.6,11.9-10.2L39.8,10.2z"/>
+    <text x="15" y="35" font-family="sans-serif" font-weight="bold" font-style="italic" font-size="11" fill="url(#a)">&lt;T&gt;</text>
+</svg>

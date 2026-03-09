@@ -1,0 +1,29 @@
+<html>
+<body>
+Reports PestPHP assertion methods that will always fail at runtime because the asserted type
+is incompatible with the value's type.
+<p>
+For example, calling <code>toBeString()</code> on an <code>Expectation&lt;User&gt;</code> will always fail
+because a <code>User</code> object can never be a <code>string</code>.
+</p>
+<p>
+The inspection resolves the value type through <code>expect()</code> chains, including property access
+and <code>HigherOrderExpectation</code> chaining, and checks each assertion method against the known type.
+</p>
+<p>
+The inspection respects <code>not-&gt;</code> negation and will not warn on negated assertions.
+</p>
+<!-- tooltip end -->
+<p>Example:</p>
+<pre><code>
+// Warning: 'User' is never a string
+expect($user)->toBeString();
+
+// OK: string is compatible with toBeString
+expect($user)->name->toBeString();
+
+// Warning: 'string' is never an int
+expect($user)->name->toBeInt();
+</code></pre>
+</body>
+</html>

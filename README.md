@@ -1,52 +1,123 @@
-# intellij-pest-typed
+# Pest Typed
 
 ![Build](https://github.com/ImSuperlative/intellij-pest-typed/workflows/Build/badge.svg)
-[![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
-
-## Template ToDo list
-- [x] Create a new [IntelliJ Platform Plugin Template][template] project.
-- [ ] Get familiar with the [template documentation][template].
-- [ ] Adjust the [pluginGroup](./gradle.properties) and [pluginName](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml) and [sources package](./src/main/kotlin).
-- [ ] Adjust the plugin description in `README` (see [Tips][docs:plugin-description])
-- [ ] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
-- [ ] [Publish a plugin manually](https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate) for the first time.
-- [ ] Set the `MARKETPLACE_ID` in the above README badges. You can obtain it once the plugin is published to JetBrains Marketplace.
-- [ ] Set the [Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html?from=IJPluginTemplate) related [secrets](https://github.com/JetBrains/intellij-platform-plugin-template#environment-variables).
-- [ ] Set the [Deployment Token](https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html?from=IJPluginTemplate).
-- [ ] Click the <kbd>Watch</kbd> button on the top of the [IntelliJ Platform Plugin Template][template] to be notified about releases containing new features and fixes.
-- [ ] Configure the [CODECOV_TOKEN](https://docs.codecov.com/docs/quick-start) secret for automated test coverage reports on PRs
 
 <!-- Plugin description -->
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
+Deep type intelligence for PestPHP's expectation API in PHPStorm.
 
-This specific section is a source for the [plugin.xml](/src/main/resources/META-INF/plugin.xml) file which will be extracted by the [Gradle](/build.gradle.kts) during the build process.
+Without this plugin, PHPStorm loses type information after the first `->` on `expect()`. Property access, method chaining, and closure parameters all show as `mixed`.
 
-To keep everything working, do not remove `<!-- ... -->` sections. 
+## Features
+
+- Type resolution through full `expect()` chains and `HigherOrderExpectation`
+- Closure parameter inference for `scoped()`, `each()`, and `sequence()`
+- Impossible assertion inspection — warns when an assertion can never pass
+- Custom expectation support via `expect()->extend()` with optional `@pest-type` narrowing
+
+---
+
+### Type Resolution Through Chains
+
+Pest Typed tracks types through the full `expect()` chain:
+
+![Pest Typed Example](.github/assets/Pest-Typed.png)
+
+### Closure Parameter Inference
+
+Closure parameters in `scoped()`, `each()`, and `sequence()` are inferred as `Expectation<TValue>` with the correct generic type:
+
+- `scoped()` — receives the current value type
+- `each()` / `sequence()` — extracts the element type from arrays (`LineItem[]` -> `LineItem`) and collections (`Collection<int, LineItem>` -> `LineItem`)
+
+### Impossible Assertion Inspection
+
+Flags assertion methods that will always fail at runtime:
+
+```php
+// Warning: 'Order' is never a string
+expect($order)->toBeString();
+
+// Warning: 'int' is never a string
+expect($order)->total->toBeString();
+
+// OK — negation suppresses warning
+expect($order)->not->toBeString();
+```
+
+### Custom Expectations
+
+Custom expectations registered via `expect()->extend()` are automatically indexed and supported in chains:
+
+```php
+expect()->extend('toBeShipped', fn () => $this
+  ->toBeInstanceOf(Order::class)
+  ->status->toBe('shipped'));
+
+// works — TValue preserved
+expect($order)
+  ->toBeShipped()
+  ->total
+  ->toBeGreaterThan(0);
+```
+
+To enable **type narrowing** for a custom expectation, add a `@pest-type` annotation:
+
+```php
+/** @pest-type Order */
+expect()->extend('toBeShipped', fn () => $this
+  ->toBeInstanceOf(Order::class)
+  ->status->toBe('shipped'));
+
+
+expect($model)
+  // narrows $model to Order
+  ->toBeShipped()
+  // ->total resolves as int
+  ->total->toBeInt();
+```
+
+Without `@pest-type`, the original type is preserved (no narrowing). The annotation only applies to the immediately following `extend()` call.
+
+## Known Limitations
+
+### Factory `mixed` Type
+
+PHPStorm can lose track of generic types on complex factory chains (e.g., with `->for()`, `->has()`), falling back to `mixed`. The plugin intercepts `expect()` and resolves the argument types directly, but PHPStorm's own `mixed` will still appear alongside them in the tooltip. To get rid of it:
+
+1. Start with `toBeInstanceOf()` to narrow the type:
+
+```php
+expect($order)
+  ->toBeInstanceOf(Order::class)
+  ->id->toBeInt()
+  ->status->toBeString();
+```
+
+2. Add a `@var` annotation to the variable:
+
+```php
+/** @var Order $order */
+$order = Order::factory()->for(Team::factory())->create();
+
+expect($order)
+  ->id->toBeInt()
+  ->status->toBeString();
+```
+
+### Method Name Collision
+
+If the `expect()` value defines a method with the same name as a Pest assertion (e.g., `toBeString()`), PHPStorm may navigate to that method instead of Pest's.
 <!-- Plugin description end -->
 
 ## Installation
 
 - Using the IDE built-in plugin system:
 
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "intellij-pest-typed"</kbd> >
+  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "Pest Typed"</kbd> >
   <kbd>Install</kbd>
 
-- Using JetBrains Marketplace:
+## Compatibility
 
-  Go to [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID) and install it by clicking the <kbd>Install to ...</kbd> button in case your IDE is running.
-
-  You can also download the [latest release](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID/versions) from JetBrains Marketplace and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
-
-- Manually:
-
-  Download the [latest release](https://github.com/ImSuperlative/intellij-pest-typed/releases/latest) and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
-
-
----
-Plugin based on the [IntelliJ Platform Plugin Template][template].
-
-[template]: https://github.com/JetBrains/intellij-platform-plugin-template
-[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation
+- PHPStorm 2025.3+
+- PestPHP 2.x / 3.x / 4.x
+- PHP 8.1+
