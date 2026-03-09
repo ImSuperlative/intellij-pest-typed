@@ -2,6 +2,8 @@
 
 # Pest Typed Changelog
 
+## [Unreleased]
+
 ## [0.1.0]
 ### Added
 - Type resolution through full `expect()` chains and `HigherOrderExpectation`
