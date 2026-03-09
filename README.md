@@ -121,3 +121,7 @@ If the `expect()` value defines a method with the same name as a Pest assertion 
 - PHPStorm 2025.3+
 - PestPHP 2.x / 3.x / 4.x
 - PHP 8.1+
+
+## License
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/ImSuperlative/intellij-pest-typed/blob/main/LICENSE)
