@@ -5,24 +5,43 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.jetbrains.php</depends>
-
-    <extensions defaultExtensionNs="com.jetbrains.php">
-        <typeProvider4 implementation="com.github.imsuperlative.intellijpesttyped.PestExpectationTypeProvider"/>
-    </extensions>
+    <depends>com.pestphp.pest-intellij</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <fileBasedIndex implementation="com.github.imsuperlative.intellijpesttyped.CustomExpectationIndex"/>
+        <executor implementation="com.github.imsuperlative.intellijpesttyped.profile.PestProfileTestExecutor"
+                  order="first,after debug"/>
+        <programRunner implementation="com.github.imsuperlative.intellijpesttyped.profile.PestProfileProgramRunner"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.jetbrains.php">
+        <typeProvider4
+                implementation="com.github.imsuperlative.intellijpesttyped.providers.PestExpectationTypeProvider"/>
+    </extensions>
+
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileBasedIndex implementation="com.github.imsuperlative.intellijpesttyped.indexes.CustomExpectationIndex"/>
         <psi.referenceContributor language="PHP"
-                implementation="com.github.imsuperlative.intellijpesttyped.PestTypeReferenceContributor"/>
+                                  implementation="com.github.imsuperlative.intellijpesttyped.contributors.PestTypeReferenceContributor"/>
         <annotator language="PHP"
-                implementationClass="com.github.imsuperlative.intellijpesttyped.PestTypeAnnotator"/>
+                   implementationClass="com.github.imsuperlative.intellijpesttyped.annotations.PestTypeAnnotator"/>
+        <codeInsight.declarativeInlayProvider
+                implementationClass="com.github.imsuperlative.intellijpesttyped.hints.PestClosureParamInlayHintsProvider"
+                language="PHP"
+                isEnabledByDefault="true"
+                group="TYPES_GROUP"
+                providerId="pest.closure.param.types"
+                nameKey="pest.inlay.closure.param.types"
+                bundle="messages.PestTypedBundle"/>
         <localInspection
                 language="PHP"
-                groupName="Pest"
+                groupKey="inspection.pest.group.name"
                 shortName="PestImpossibleAssertionInspection"
-                displayName="Impossible assertion on Expectation"
                 enabledByDefault="true"
                 level="WARNING"
-                implementationClass="com.github.imsuperlative.intellijpesttyped.PestAssertionInspection"/>
+                implementationClass="com.github.imsuperlative.intellijpesttyped.inspections.PestAssertionInspection"
+                key="inspection.pest.impossible.assertion.inspection.display.name"
+                bundle="messages.PestTypedBundle"
+        />
     </extensions>
 </idea-plugin>

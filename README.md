@@ -11,8 +11,10 @@ Without this plugin, PHPStorm loses type information after the first `->` on `ex
 
 - Type resolution through full `expect()` chains and `HigherOrderExpectation`
 - Closure parameter inference for `scoped()`, `each()`, and `sequence()`
+- Inlay hints for closure parameters showing inferred types
 - Impossible assertion inspection — warns when an assertion can never pass
 - Custom expectation support via `expect()->extend()` with optional `@pest-type` narrowing
+- SPX profile runner action for running Pest tests with profiling enabled
 
 ---
 

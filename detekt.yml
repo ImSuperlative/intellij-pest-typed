@@ -1,0 +1,36 @@
+complexity:
+  LongMethod:
+    active: true
+    allowedLines: 30
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 6
+    allowedConstructorParameters: 6
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 10
+  TooManyFunctions:
+    active: false
+  LargeClass:
+    active: true
+    allowedLines: 300
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 3
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+  WildcardImport:
+    active: false
+  ReturnCount:
+    active: false
+
+naming:
+  FunctionNaming:
+    active: true
+  VariableNaming:
+    active: true
