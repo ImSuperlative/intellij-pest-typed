@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-## [0.1.1]
+## [0.1.2]
 ### Added
 - SPX profile runner action for running Pest tests with profiling enabled
 - Inlay hints for closure parameters in `scoped()`, `each()`, and `sequence()` chains
