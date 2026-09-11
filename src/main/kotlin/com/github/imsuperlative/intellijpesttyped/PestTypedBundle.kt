@@ -7,20 +7,14 @@ import java.util.function.Supplier
 
 private const val BUNDLE = "messages.PestTypedBundle"
 
-object PestTypedBundle : DynamicBundle(BUNDLE) {
-    private val INSTANCE =
-        DynamicBundle(
-            PestTypedBundle::class.java,
-            BUNDLE,
-        )
-
+object PestTypedBundle : DynamicBundle(PestTypedBundle::class.java, BUNDLE) {
     fun message(
         @PropertyKey(resourceBundle = BUNDLE) key: String,
         vararg params: Any,
-    ): @Nls String = INSTANCE.getMessage(key, *params)
+    ): @Nls String = getMessage(key, *params)
 
     fun lazyMessage(
         @PropertyKey(resourceBundle = BUNDLE) key: String,
         vararg params: Any,
-    ): Supplier<@Nls String> = INSTANCE.getLazyMessage(key, *params)
+    ): Supplier<@Nls String> = getLazyMessage(key, *params)
 }

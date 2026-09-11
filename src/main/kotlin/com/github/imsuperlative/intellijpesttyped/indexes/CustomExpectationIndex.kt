@@ -4,6 +4,8 @@ import com.github.imsuperlative.intellijpesttyped.common.extractExtendName
 import com.github.imsuperlative.intellijpesttyped.common.extractNarrowingAnnotation
 import com.github.imsuperlative.intellijpesttyped.common.isExpectExtendCall
 import com.intellij.openapi.project.Project
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiRecursiveElementWalkingVisitor
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.util.indexing.DataIndexer
 import com.intellij.util.indexing.DefaultFileTypeSpecificInputFilter
@@ -16,9 +18,7 @@ import com.intellij.util.io.EnumeratorStringDescriptor
 import com.intellij.util.io.KeyDescriptor
 import com.jetbrains.php.lang.PhpFileType
 import com.jetbrains.php.lang.psi.PhpFile
-import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.impl.MethodReferenceImpl
-import com.jetbrains.php.lang.psi.stubs.indexes.PhpDepthLimitedRecursiveElementVisitor
 
 private val KEY: ID<String, String> = ID.create("pest.typed.custom_expectations")
 
@@ -31,7 +31,7 @@ private val KEY: ID<String, String> = ID.create("pest.typed.custom_expectations"
 class CustomExpectationIndex : FileBasedIndexExtension<String, String>() {
     override fun getName(): ID<String, String> = KEY
 
-    override fun getVersion(): Int = 5
+    override fun getVersion(): Int = 6
 
     override fun getIndexer(): DataIndexer<String, String, FileContent> =
         DataIndexer { inputData ->
@@ -39,20 +39,23 @@ class CustomExpectationIndex : FileBasedIndexExtension<String, String>() {
             val map = mutableMapOf<String, String>()
             if (file is PhpFile) {
                 file.accept(
-                    object : PhpDepthLimitedRecursiveElementVisitor() {
-                        override fun visitPhpMethodReference(reference: MethodReference) {
-                            if (reference is MethodReferenceImpl && isExpectExtendCall(reference)) {
-                                val name = extractExtendName(reference) ?: return
-                                val rawType = extractNarrowingAnnotation(reference)
-                                val resolvedType =
-                                    rawType?.let {
-                                        com.github.imsuperlative.intellijpesttyped.common.ClassResolver.resolve(
-                                            it,
-                                            reference,
-                                        )
-                                    }
-                                map[name] = resolvedType ?: ""
+                    object : PsiRecursiveElementWalkingVisitor() {
+                        override fun visitElement(element: PsiElement) {
+                            if (element is MethodReferenceImpl && isExpectExtendCall(element)) {
+                                val name = extractExtendName(element)
+                                if (name != null) {
+                                    val rawType = extractNarrowingAnnotation(element)
+                                    val resolvedType =
+                                        rawType?.let {
+                                            com.github.imsuperlative.intellijpesttyped.common.ClassResolver.resolve(
+                                                it,
+                                                element,
+                                            )
+                                        }
+                                    map[name] = resolvedType ?: ""
+                                }
                             }
+                            super.visitElement(element)
                         }
                     },
                 )

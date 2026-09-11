@@ -35,4 +35,14 @@ class CustomExpectationIndexTest : PestPluginTestCase() {
         // something()->extend() and expect()->toBe() should not be indexed
         assertFalse("shouldNotBeIndexed must not appear", "shouldNotBeIndexed" in allKeys)
     }
+
+    fun testIndexesExtendNestedInsideAnotherMethodCall() {
+        myFixture.copyFileToProject("indexes/CustomExpectationIndexTest/NestedExtend.php")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val allKeys = FileBasedIndex.getInstance().getAllKeys(indexId, project)
+
+        assertTrue("toBeNested should be indexed", "toBeNested" in allKeys)
+        assertEquals(listOf(""), indexedValues("toBeNested"))
+    }
 }
